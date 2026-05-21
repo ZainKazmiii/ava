@@ -369,6 +369,42 @@ test('afterEach.always run even if beforeEach failed', t => {
 	});
 });
 
+test('cleanup runs before tests and after.always hooks', t => {
+	t.plan(1);
+
+	const events = [];
+	return promiseEnd(new Runner({file: import.meta.url}), runner => {
+		runner.chain.cleanup(() => {
+			events.push('cleanup');
+		});
+
+		runner.chain('test', a => {
+			a.pass();
+			events.push('test');
+		});
+	}).then(() => {
+		t.strictSame(events, ['cleanup', 'test', 'cleanup']);
+	});
+});
+
+test('cleanupEach runs beforeEach and afterEach.always even when test fails', t => {
+	t.plan(1);
+
+	const events = [];
+	return promiseEnd(new Runner({file: import.meta.url}), runner => {
+		runner.chain.cleanupEach(() => {
+			events.push('cleanupEach');
+		});
+
+		runner.chain('test', () => {
+			events.push('test');
+			throw new Error('something went wrong');
+		});
+	}).then(() => {
+		t.strictSame(events, ['cleanupEach', 'test', 'cleanupEach']);
+	});
+});
+
 test('afterEach: property `passed` of execution-context is false when test failed and true when test passed', t => {
 	t.plan(1);
 

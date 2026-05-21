@@ -139,6 +139,31 @@ test('conditional chains preserve hook access when skipped', t => {
 	t.is(calls[1].metadata.skipped, undefined);
 });
 
+test('cleanup() registers before and after.always hooks', t => {
+	const {calls, chain} = createTestChain();
+
+	chain.cleanup('title', () => {});
+
+	t.is(calls.length, 2);
+	t.is(calls[0].metadata.type, 'before');
+	t.is(calls[0].metadata.always, undefined);
+	t.is(calls[1].metadata.type, 'after');
+	t.is(calls[1].metadata.always, true);
+});
+
+test('cleanupEach() registers beforeEach and afterEach.always hooks', t => {
+	const {calls, chain} = createTestChain();
+
+	chain.serial.cleanupEach('title', () => {});
+
+	t.is(calls.length, 2);
+	t.is(calls[0].metadata.type, 'beforeEach');
+	t.is(calls[0].metadata.serial, true);
+	t.is(calls[1].metadata.type, 'afterEach');
+	t.is(calls[1].metadata.serial, true);
+	t.is(calls[1].metadata.always, true);
+});
+
 test('conditional chains preserve root macro and meta access when skipped', t => {
 	const {chain} = createTestChain();
 	const execFunction = () => {};

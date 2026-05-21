@@ -87,6 +87,10 @@ export type TestFn<Context = unknown> = {
 	afterEach: AfterFn<Context>;
 	before: BeforeFn<Context>;
 	beforeEach: BeforeFn<Context>;
+	/** Declare both a `before` and `after.always` hook using the same implementation. */
+	cleanup: CleanupFn<Context>;
+	/** Declare both a `beforeEach` and `afterEach.always` hook using the same implementation. */
+	cleanupEach: CleanupFn<Context>;
 	failing: FailingFn<Context>;
 	macro: MacroFn<Context>;
 	meta: Meta;
@@ -144,6 +148,22 @@ export type BeforeFn<Context = unknown> = {
 	/**
 	 * Declare a hook that is run once, before all tests.
 	 * Additional arguments are passed to the implementation or macro.
+	 */
+	<Args extends unknown[]>(implementation: Implementation<Args, Context>, ...args: Args): void;
+
+	skip: HookSkipFn<Context>;
+};
+
+export type CleanupFn<Context = unknown> = {
+	/**
+	 * Declare paired cleanup hooks. This registers both a corresponding `before` / `beforeEach`
+	 * hook and an `after.always` / `afterEach.always` hook with the same implementation.
+	 */
+	<Args extends unknown[]>(title: string, implementation: Implementation<Args, Context>, ...args: Args): void;
+
+	/**
+	 * Declare paired cleanup hooks. This registers both a corresponding `before` / `beforeEach`
+	 * hook and an `after.always` / `afterEach.always` hook with the same implementation.
 	 */
 	<Args extends unknown[]>(implementation: Implementation<Args, Context>, ...args: Args): void;
 
@@ -209,6 +229,10 @@ export type SerialFn<Context = unknown> = {
 	afterEach: AfterFn<Context>;
 	before: BeforeFn<Context>;
 	beforeEach: BeforeFn<Context>;
+	/** Declare both a `before` and `after.always` serial hook using the same implementation. */
+	cleanup: CleanupFn<Context>;
+	/** Declare both a `beforeEach` and `afterEach.always` serial hook using the same implementation. */
+	cleanupEach: CleanupFn<Context>;
 	failing: FailingFn<Context>;
 	only: OnlyFn<Context>;
 	/** Declare a test that only runs when `condition` is true; otherwise the test is skipped. */
