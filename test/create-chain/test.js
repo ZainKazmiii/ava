@@ -130,13 +130,16 @@ test('conditional chains preserve hook access when skipped', t => {
 	t.notThrows(() => {
 		chain.skipIf(true).beforeEach('title', () => {});
 		chain.runIf(false).afterEach('title', () => {});
+		chain.skipIf(true).cleanup('title', () => {});
 	});
 
-	t.is(calls.length, 2);
+	t.is(calls.length, 3);
 	t.is(calls[0].metadata.type, 'beforeEach');
 	t.is(calls[0].metadata.skipped, undefined);
 	t.is(calls[1].metadata.type, 'afterEach');
 	t.is(calls[1].metadata.skipped, undefined);
+	t.is(calls[2].metadata.type, 'cleanup');
+	t.is(calls[2].metadata.skipped, undefined);
 });
 
 test('conditional chains preserve root macro and meta access when skipped', t => {
